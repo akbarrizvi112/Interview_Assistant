@@ -7,6 +7,8 @@ import InterviewDetails from "./pages/InterviewDetails"
 import Setup from "./pages/Setup"
 import Interview from "./pages/Interview"
 import Result from "./pages/Result"
+import InterviewVoiceChat from "./components/InterviewVoiceChat"
+import Testing from "./components/testing"
 
 const darkTheme = createTheme({
   palette: {
@@ -91,6 +93,8 @@ function App() {
             <Route path="/setup" element={<Setup />} />
             <Route path="/interview" element={<Interview />} />
             <Route path="/result" element={<Result />} />
+            <Route path="/voice" element={< InterviewVoiceChat/>} />
+            <Route path="/testing" element={< Testing />} />
           </Routes>
         </BrowserRouter>
       </InterviewProvider>

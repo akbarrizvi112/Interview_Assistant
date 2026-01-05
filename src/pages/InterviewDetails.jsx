@@ -49,9 +49,9 @@ const InterviewDetails = () => {
     formData.fullName &&
     formData.email &&
     formData.interviewType &&
-    formData.jobRole &&
-    formData.experienceLevel &&
-    formData.difficulty
+    formData.jobRole 
+    // formData.experienceLevel &&
+    // formData.difficulty
 
   return (
     <Box
@@ -71,7 +71,7 @@ const InterviewDetails = () => {
         },
       }}
     >
-      {/* 🌈 Floating Orbs */}
+   
       <Box sx={{ position: "absolute", inset: 0, zIndex: 0 }}>
         <Box
           sx={{
@@ -117,7 +117,6 @@ const InterviewDetails = () => {
       </Box>
 
       <Container maxWidth="md" sx={{ position: "relative", zIndex: 1 }}>
-        {/* Header */}
         <Box sx={{ mb: 10, textAlign: "center" }}>
           <Typography
             variant="h2"
@@ -137,7 +136,6 @@ const InterviewDetails = () => {
           </Typography>
         </Box>
 
-        {/* Stepper */}
         <Paper elevation={3} sx={{ mb: 4, p: 4, background: "#1e293b" }}>
           <Stepper activeStep={0} alternativeLabel>
             {["Interview Details", "Setup & Test", "Start Interview", "Results"].map(
@@ -150,7 +148,6 @@ const InterviewDetails = () => {
           </Stepper>
         </Paper>
 
-        {/* Form Card */}
         <Card
           sx={{
             animation: "fadeUp 0.8s ease-out",
@@ -177,10 +174,10 @@ const InterviewDetails = () => {
                 <FormControl fullWidth required>
                   <InputLabel>Interview Type</InputLabel>
                   <Select label="Interview Type" onChange={handleChange("interviewType")}>
-                    <MenuItem value="Technical">Technical</MenuItem>
-                    <MenuItem value="HR">HR</MenuItem>
-                    <MenuItem value="Behavioral">Behavioral</MenuItem>
-                    <MenuItem value="Mock">Mock</MenuItem>
+                    <MenuItem value="web development">WEB DEVELOPMENT</MenuItem>
+                    <MenuItem value="app development">APP DEVELOPMENT</MenuItem>
+                    <MenuItem value="ai">ARTIFICIAL INTELLIGENCE</MenuItem>
+                   
                   </Select>
                 </FormControl>
               </Grid>
@@ -195,7 +192,7 @@ const InterviewDetails = () => {
                 />
               </Grid>
 
-              <Grid item xs={12} md={4}>
+              {/* <Grid item xs={12} md={4}>
                 <FormControl fullWidth required>
                   <InputLabel>Experience</InputLabel>
                   <Select label="Experience" onChange={handleChange("experienceLevel")}>
@@ -205,7 +202,7 @@ const InterviewDetails = () => {
                     <MenuItem value="Senior">Senior</MenuItem>
                   </Select>
                 </FormControl>
-              </Grid>
+              </Grid> */}
 
               <Grid item xs={12} md={4}>
                 <FormControl fullWidth required>

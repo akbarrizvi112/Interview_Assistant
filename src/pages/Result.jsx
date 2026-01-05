@@ -51,7 +51,7 @@ const Result = () => {
       <Navbar />
 
       <Container maxWidth="lg" sx={{ py: 6 }}>
-        {/* Hero Section */}
+       
         <Box sx={{ textAlign: "center", mb: 3 }}>
           <Box
             sx={{
@@ -78,7 +78,6 @@ const Result = () => {
           </Typography>
         </Box>
 
-        {/* Score Cards */}
         <Grid container spacing={6} sx={{ mb: 4, px:15} } >
           <Grid item xs={12} md={4}>
             <Card
@@ -276,7 +275,7 @@ const Result = () => {
         </Grid>
 
         <Grid container spacing={0}>
-          {/* Detailed Metrics */}
+
           <Grid item xs={12} md={3} sx={{ mb: 1, px:15} }>
             <Card
               sx={{
@@ -323,7 +322,6 @@ const Result = () => {
             </Card>
           </Grid>
 
-          {/* AI Feedback */}
           <Grid item xs={12} md={6}>
             <Card
               sx={{
@@ -428,7 +426,6 @@ const Result = () => {
           </Grid>
         </Grid>
 
-        {/* Action Buttons */}
         <Box sx={{ display: "flex", gap: 2, justifyContent: "center", mt: 4, flexWrap: "wrap" }}>
           <Button
             variant="contained"

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Box,
@@ -21,6 +21,7 @@ import {
   Lightbulb,
   RemoveRedEye,
   Checkroom,
+  Cancel,
 } from "@mui/icons-material"
 import Webcam from "react-webcam"
 
@@ -30,16 +31,79 @@ const Setup = () => {
   const [cameraReady, setCameraReady] = useState(false)
   const [micReady, setMicReady] = useState(false)
   const [faceDetected, setFaceDetected] = useState(false)
-  const [eyeContact, setEyeContact] = useState("checking")
+  const [eyeContact, setEyeContact] = useState(false)
   const [lighting, setLighting] = useState("checking")
   const [attire, setAttire] = useState("checking")
   const [audioLevel, setAudioLevel] = useState(0)
+   const audioContextRef = useRef(null)
+  const analyserRef = useRef(null)
+  const animationRef = useRef(null)
+
+    useEffect(() => {
+    const checkCamera = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+        setCameraReady(true)
+        stream.getTracks().forEach(track => track.stop())
+      } catch {
+        setCameraReady(false)
+      }
+    }
+    
+
+    checkCamera()
+  }, [])
+
+
+    /* ---------------- MICROPHONE CHECK ---------------- */
+  useEffect(() => {
+    const checkMic = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        setMicReady(true)
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext
+        audioContextRef.current = new AudioContext()
+
+        analyserRef.current = audioContextRef.current.createAnalyser()
+        analyserRef.current.fftSize = 256
+
+        const source =
+          audioContextRef.current.createMediaStreamSource(stream)
+        source.connect(analyserRef.current)
+
+        const dataArray = new Uint8Array(
+          analyserRef.current.frequencyBinCount
+        )
+
+        const updateAudio = () => {
+          analyserRef.current.getByteFrequencyData(dataArray)
+          const avg =
+            dataArray.reduce((a, b) => a + b, 0) / dataArray.length
+          setAudioLevel(avg)
+          animationRef.current = requestAnimationFrame(updateAudio)
+        }
+
+        updateAudio()
+      } catch {
+        setMicReady(false)
+        setAudioLevel(0)
+      }
+    }
+
+    checkMic()
+
+    return () => {
+      cancelAnimationFrame(animationRef.current)
+      if (audioContextRef.current) audioContextRef.current.close()
+    }
+  }, [])
 
   useEffect(() => {
     setTimeout(() => setCameraReady(true), 1000)
-    setTimeout(() => setMicReady(true), 1500)
+    // setTimeout(() => setMicReady(true), 1500)
     setTimeout(() => setFaceDetected(true), 2000)
-    setTimeout(() => setEyeContact("good"), 2500)
+    setTimeout(() => setEyeContact(true), 2500)
     setTimeout(() => setLighting("good"), 3000)
     setTimeout(() => setAttire("professional"), 3500)
 
@@ -50,11 +114,19 @@ const Setup = () => {
     return () => clearInterval(interval)
   }, [])
 
-  const allReady = cameraReady && micReady && faceDetected
+  const allReady = cameraReady && micReady && faceDetected && eyeContact
+
+  const getStatusIcon = (isGood) => {
+    return isGood ? (
+      <CheckCircle sx={{ color: "#22c55e" }} />
+    ) : (
+      <Cancel sx={{ color: "#ef4444" }} />
+    )
+  }
 
   const getStatusChip = (status) => {
     if (status === "checking") {
-      return <Chip size="large" label="Checking" />
+      return <Chip size="small" label="Checking" />
     }
     if (status === "good" || status === "professional") {
       return (
@@ -113,8 +185,7 @@ const Setup = () => {
         </Box>
 
         <Grid container spacing={4} alignItems="center">
-
-          {/* CAMERA PANEL */}
+          {/* CAMERA PREVIEW */}
           <Grid item xs={12} md={8}>
             <Card
               sx={{
@@ -125,11 +196,8 @@ const Setup = () => {
                 backdropFilter: "blur(14px)",
                 border: "1px solid rgba(99,102,241,0.2)",
                 display: "flex",
-                
               }}
-              
             >
-                <Webcam/>
               <CardContent
                 sx={{
                   height: "100%",
@@ -147,6 +215,7 @@ const Setup = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     position: "relative",
+                    overflow: "hidden",
                   }}
                 >
                   {!cameraReady ? (
@@ -158,9 +227,16 @@ const Setup = () => {
                     </Stack>
                   ) : (
                     <>
-                      <Typography color="text.secondary">
-                        🎥 Live Camera Preview
-                      </Typography>
+                      <Webcam
+                        onUserMedia={() => setCameraReady(true)}
+                        onUserMediaError={() => setCameraReady(false)}
+                        mirrored
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
 
                       {faceDetected && (
                         <Box
@@ -178,24 +254,15 @@ const Setup = () => {
                 </Box>
 
                 {/* AUDIO */}
-                <Stack direction="row" spacing={2} mt={3} alignItems="center">
+                 <Stack direction="row" spacing={2} mt={2} alignItems="center">
                   <Mic sx={{ color: micReady ? "#22c55e" : "#64748b" }} />
                   <LinearProgress
                     variant="determinate"
                     value={audioLevel}
-                    sx={{
-                      flexGrow: 1,
-                      height: 8,
-                      borderRadius: 4,
-                      backgroundColor: "#020617",
-                      "& .MuiLinearProgress-bar": {
-                        background:
-                          "linear-gradient(90deg,#6366f1,#22d3ee)",
-                      },
-                    }}
+                    sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
                   />
-                  <Typography variant="caption" color="text.secondary">
-                    {micReady ? "Mic Active" : "Checking"}
+                  <Typography variant="caption">
+                    {micReady ? "Mic Active" : "Mic Not Ready"}
                   </Typography>
                 </Stack>
               </CardContent>
@@ -216,36 +283,73 @@ const Setup = () => {
                   System Diagnostics
                 </Typography>
 
-                <Stack spacing={2}>
-                  {[
-                    ["Eye Contact", RemoveRedEye, eyeContact],
-                    ["Lighting", Lightbulb, lighting],
-                    ["Attire", Checkroom, attire],
-                  ].map(([label, Icon, value]) => (
-                    <Stack
-                      key={label}
-                      direction="row"
-                      alignItems="center"
-                      spacing={2}
-                    >
-                      <Icon sx={{ color: "#22c55e" }} />
-                      <Typography flexGrow={1}>
-                        {label}
-                      </Typography>
-                      {getStatusChip(value)}
-                    </Stack>
-                  ))}
-
+              <Stack spacing={2}>
                   <Stack direction="row" spacing={2}>
-                    <Videocam sx={{ color: "#22c55e" }} />
-                    <Typography flexGrow={1}>Camera</Typography>
-                    <Chip label="Ready" color="success" size="small" />
+                    {getStatusIcon(eyeContact)}
+                    <Typography flexGrow={1}>Eye Contact</Typography>
+                    <Chip label={eyeContact ? "Good" : "No"} size="small" />
                   </Stack>
 
-                  <Stack direction="row" spacing={2}>
-                    <Mic sx={{ color: "#22c55e" }} />
+                  {/* Lighting */}
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={2}
+                  >
+                    <Lightbulb
+                      sx={{
+                        color:
+                          lighting === "good"
+                            ? "#22c55e"
+                            : lighting === "checking"
+                            ? "#64748b"
+                            : "#ef4444",
+                      }}
+                    />
+                    <Typography flexGrow={1}>Lighting</Typography>
+                    {getStatusChip(lighting)}
+                  </Stack>
+
+                  {/* Attire */}
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={2}
+                  >
+                    <Checkroom
+                      sx={{
+                        color:
+                          attire === "professional"
+                            ? "#22c55e"
+                            : attire === "checking"
+                            ? "#64748b"
+                            : "#ef4444",
+                      }}
+                    />
+                    <Typography flexGrow={1}>Attire</Typography>
+                    {getStatusChip(attire)}
+                  </Stack>
+
+                  {/* Camera */}
+                   <Stack direction="row" spacing={2}>
+                    {getStatusIcon(cameraReady)}
+                    <Typography flexGrow={1}>Camera</Typography>
+                    <Chip
+                      label={cameraReady ? "Ready" : "Not Ready"}
+                      color={cameraReady ? "success" : "error"}
+                      size="small"
+                    />
+                  </Stack>
+
+                  {/* Microphone */}
+                <Stack direction="row" spacing={2}>
+                    {getStatusIcon(micReady)}
                     <Typography flexGrow={1}>Microphone</Typography>
-                    <Chip label="Ready" color="success" size="small" />
+                    <Chip
+                      label={micReady ? "Ready" : "Not Ready"}
+                      color={micReady ? "success" : "error"}
+                      size="small"
+                    />
                   </Stack>
                 </Stack>
               </CardContent>
@@ -263,6 +367,12 @@ const Setup = () => {
                 background: allReady
                   ? "linear-gradient(90deg,#6366f1,#22d3ee)"
                   : "#334155",
+                color: "#fff",
+                "&:hover": {
+                  background: allReady
+                    ? "linear-gradient(90deg,#5558e3,#1ec4da)"
+                    : "#334155",
+                },
               }}
               disabled={!allReady}
               endIcon={<ArrowForward />}
